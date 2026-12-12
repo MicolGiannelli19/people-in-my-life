@@ -1,0 +1,58 @@
+{
+  "id": "alex-rivera",
+  "name": "Alex Rivera",
+  "interests": [
+    {
+      "name": "Music",
+      "items": [
+        {
+          "name": "Jazz",
+          "items": [
+            {
+              "name": "Miles Davis",
+              "items": []
+            },
+            {
+              "name": "Bill Evans",
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Vinyl collecting",
+          "items": []
+        }
+      ]
+    },
+    {
+      "name": "Cooking",
+      "items": [
+        {
+          "name": "Sourdough",
+          "items": []
+        },
+        {
+          "name": "Ramen",
+          "items": []
+        }
+      ]
+    },
+    {
+      "name": "Running",
+      "items": []
+    }
+  ],
+  "memories": [
+    {
+      "text": "Ran our first 10k together in the rain",
+      "date": "2025-10-05"
+    },
+    {
+      "text": "Spent a whole Saturday trying to make ramen from scratch",
+      "date": "2025-03-22"
+    }
+  ],
+  "photo": null,
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "updatedAt": "2026-01-01T12:00:00.000Z"
+}

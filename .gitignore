@@ -1,0 +1,8 @@
+# Personal data: keep the folder, never commit what's in it.
+data/*
+!data/.gitkeep
+
+node_modules/
+dist/
+out/
+.DS_Store

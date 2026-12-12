@@ -1,0 +1,46 @@
+{
+  "id": "jo-tanaka",
+  "name": "Jo Tanaka",
+  "interests": [
+    {
+      "name": "Films",
+      "items": [
+        {
+          "name": "Studio Ghibli",
+          "items": [
+            {
+              "name": "Spirited Away",
+              "items": []
+            },
+            {
+              "name": "My Neighbor Totoro",
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Climbing",
+      "items": []
+    },
+    {
+      "name": "Gardening",
+      "items": [
+        {
+          "name": "Tomatoes",
+          "items": []
+        }
+      ]
+    }
+  ],
+  "memories": [
+    {
+      "text": "Ghibli marathon with way too much popcorn",
+      "date": "2024-12-28"
+    }
+  ],
+  "photo": null,
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "updatedAt": "2026-01-01T12:00:00.000Z"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "sam-okafor",
+  "name": "Sam Okafor",
+  "interests": [
+    {
+      "name": "Board games",
+      "items": [
+        {
+          "name": "Catan",
+          "items": []
+        },
+        {
+          "name": "Wingspan",
+          "items": []
+        }
+      ]
+    },
+    {
+      "name": "Photography",
+      "items": [
+        {
+          "name": "Film cameras",
+          "items": []
+        }
+      ]
+    },
+    {
+      "name": "Hiking",
+      "items": [
+        {
+          "name": "Lake District",
+          "items": []
+        }
+      ]
+    }
+  ],
+  "memories": [
+    {
+      "text": "Got lost on a hike and found the best pub",
+      "date": "2025-07-19"
+    },
+    {
+      "text": "Weekly board game night",
+      "date": ""
+    }
+  ],
+  "photo": null,
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "updatedAt": "2026-01-01T12:00:00.000Z"
+}
