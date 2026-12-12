@@ -11,6 +11,15 @@ function locate(tree, path) {
   return [list, idx[idx.length - 1]];
 }
 
+// Focus the interest at path, if it's on screen. Returns whether it worked.
+function focusPath(path) {
+  const el = document.querySelector(`.items [data-path="${path}"]`);
+  el?.focus();
+  return !!el;
+}
+
+const parentOf = (path) => path.split(".").slice(0, -1).join(".");
+
 export default function Interests({ interests, onChange }) {
   const [openPath, setOpenPath] = useState(null); // which item shows its "add inside" box
   const [collapsed, setCollapsed] = useState(() => new Set()); // paths whose sub-items are hidden
@@ -39,14 +48,51 @@ export default function Interests({ interests, onChange }) {
   function remove(path) {
     const tree = structuredClone(interests);
     const [list, i] = locate(tree, path);
-    if (list[i].items.length && !confirm(`Remove ${list[i].name} and everything inside it?`)) return;
+    if (list[i].items.length && !confirm(`Remove ${list[i].name} and everything inside it?`)) return false;
     list.splice(i, 1);
     setOpenPath(null);
     setCollapsed(new Set()); // paths shift after a removal
-    onChange(tree);
+    return onChange(tree).then(() => true);
   }
 
-  const ctx = { openPath, collapsed, toggle, openAdd, addInside, remove };
+  // Remove from the keyboard, then keep your place: the next item, else the one before, else the parent.
+  async function removeAndRefocus(path) {
+    if (!(await remove(path))) return focusPath(path);
+    await new Promise((done) => setTimeout(done)); // let the list redraw first
+    const i = Number(path.split(".").pop());
+    const up = parentOf(path);
+    const at = (n) => (up ? `${up}.${n}` : String(n));
+    focusPath(at(i)) || (i > 0 && focusPath(at(i - 1))) || (up && focusPath(up));
+  }
+
+  // Close the "add inside" box and go back to its interest.
+  function closeAdd(path) {
+    setOpenPath(null);
+    setTimeout(() => focusPath(path));
+  }
+
+  // Keys on a selected interest (see Help.jsx).
+  function onKey(e, path, item) {
+    if (e.target !== e.currentTarget) return;
+    const all = [...document.querySelectorAll(".items [data-path]")]; // visible items, top to bottom
+    const here = all.findIndex((el) => el.dataset.path === path);
+    const open = item.items.length > 0 && !collapsed.has(path);
+    const keys = {
+      ArrowDown: () => all[here + 1]?.focus(),
+      ArrowUp: () => all[here - 1]?.focus(),
+      ArrowRight: () => (item.items.length && !open ? expand(path) : open && focusPath(path + ".0")),
+      ArrowLeft: () => (open ? toggle(path) : parentOf(path) && focusPath(parentOf(path))),
+      Enter: () => openAdd(path),
+      "+": () => openAdd(path),
+      Delete: () => removeAndRefocus(path),
+      Backspace: () => removeAndRefocus(path),
+    };
+    if (!keys[e.key]) return;
+    e.preventDefault();
+    keys[e.key]();
+  }
+
+  const ctx = { openPath, collapsed, toggle, openAdd, addInside, remove, closeAdd, onKey };
   return <Items items={interests} parent="" ctx={ctx} />;
 }
 
@@ -78,17 +124,17 @@ function Item({ item: it, path, ctx }) {
       {hasKids
         ? <button className="toggle" title={shut ? "Expand" : "Collapse"} onClick={() => ctx.toggle(path)}>{shut ? "▸" : "▾"}</button>
         : <span className="leaf">·</span>}
-      <span>{it.name}</span>
+      <span className="name" tabIndex={0} data-path={path} onKeyDown={(e) => ctx.onKey(e, path, it)}>{it.name}</span>
       {shut && <> <span className="count">({it.items.length})</span></>}
       {hasKids && <button title={`Add something inside ${it.name}`} onClick={() => ctx.openAdd(path, { toggleOff: true })}>+</button>}
       <button title="Remove" onClick={() => ctx.remove(path)}>×</button>
       {hasKids && !shut && <Items items={it.items} parent={path} ctx={ctx} />}
-      {ctx.openPath === path && <AddInside name={it.name} onAdd={(name) => ctx.addInside(path, name)} />}
+      {ctx.openPath === path && <AddInside name={it.name} onAdd={(name) => ctx.addInside(path, name)} onClose={() => ctx.closeAdd(path)} />}
     </li>
   );
 }
 
-function AddInside({ name, onAdd }) {
+function AddInside({ name, onAdd, onClose }) {
   const [value, setValue] = useState("");
 
   async function submit(e) {
@@ -103,7 +149,13 @@ function AddInside({ name, onAdd }) {
 
   return (
     <form onSubmit={submit}>
-      <input autoFocus placeholder={`Add inside ${name}…`} value={value} onChange={(e) => setValue(e.target.value)} />{" "}
+      <input
+        autoFocus
+        placeholder={`Add inside ${name}…`}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}
+      />{" "}
       <button>Add</button>
     </form>
   );

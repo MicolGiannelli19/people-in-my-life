@@ -8,7 +8,9 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
   const [interest, setInterest] = useState("");
   const [memory, setMemory] = useState("");
   const [memoryDate, setMemoryDate] = useState("");
+  const [idea, setIdea] = useState("");
   const interestInput = useRef(null);
+  const ideas = p.ideas || [];
 
   function saveName(e) {
     const name = e.target.value.trim();
@@ -26,12 +28,69 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
   }
 
   async function addMemory(e) {
-    e.preventDefault();
+    e?.preventDefault();
     const text = memory.trim();
     if (!text) return;
     await onSave({ memories: [{ text, date: memoryDate }, ...p.memories] });
     setMemory("");
     setMemoryDate("");
+  }
+
+  const removeMemory = (i) => onSave({ memories: p.memories.filter((_, j) => j !== i) });
+
+  // In the memories list: ↑/↓ move, Delete removes and keeps your place.
+  async function onMemoryKey(e, i) {
+    const rows = () => [...document.querySelectorAll(".memory")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      rows()[i + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      await removeMemory(i);
+      await new Promise((done) => setTimeout(done)); // let the list redraw first
+      const left = rows();
+      left[Math.min(i, left.length - 1)]?.focus();
+    }
+  }
+
+  // Ideas: a to-do list for brainstorming. Not drawn in the mind map.
+  async function addIdea(e) {
+    e.preventDefault();
+    const text = idea.trim();
+    if (!text) return;
+    await onSave({ ideas: [...ideas, { text, done: false }] });
+    setIdea(""); // focus stays in the box, so you can keep adding
+  }
+
+  const toggleIdea = (i) => onSave({ ideas: ideas.map((x, j) => (j === i ? { ...x, done: !x.done } : x)) });
+  const removeIdea = (i) => onSave({ ideas: ideas.filter((_, j) => j !== i) });
+
+  // In the ideas list: ↑/↓ move, Space ticks, Delete removes and keeps your place.
+  async function onIdeaKey(e, i) {
+    if (e.target !== e.currentTarget) return; // let the checkbox handle its own keys
+    const rows = () => [...document.querySelectorAll(".idea")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      rows()[i + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+    } else if (e.key === " ") {
+      e.preventDefault();
+      toggleIdea(i);
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      await removeIdea(i);
+      await new Promise((done) => setTimeout(done));
+      const left = rows();
+      left[Math.min(i, left.length - 1)]?.focus();
+    }
+  }
+
+  function onNameKey(e) {
+    if (e.key === "Enter") e.target.blur();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.target.value = p.name; // leave without renaming
+      e.target.blur();
+    }
   }
 
   return (
@@ -45,7 +104,7 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
           defaultValue={p.name}
           key={p.name}
           onBlur={saveName}
-          onKeyDown={(e) => e.key === "Enter" && e.target.blur()}
+          onKeyDown={onNameKey}
         />
       </div>
 
@@ -61,11 +120,11 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
         {p.interests.length
           ? <>
               <Interests interests={p.interests} onChange={(interests) => onSave({ interests })} />
-              <p className="hint">Right-click an interest to add something inside it.</p>
+              <p className="hint">Right-click an interest, or select it and press Enter, to add something inside it.</p>
             </>
           : <p>None yet</p>}
         <form onSubmit={addInterest}>
-          <input ref={interestInput} placeholder="e.g. music, climbing, Studio Ghibli" value={interest} onChange={(e) => setInterest(e.target.value)} />
+          <input id="new-interest" ref={interestInput} placeholder="e.g. music, climbing, Studio Ghibli" value={interest} onChange={(e) => setInterest(e.target.value)} />
           <button>Add</button>
         </form>
       </section>
@@ -73,20 +132,41 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
       <section>
         <h2>Things we did together</h2>
         {p.memories.map((m, i) => (
-          <div className="memory" key={i}>
+          <div className="memory" key={i} tabIndex={0} title="Delete key removes it" onKeyDown={(e) => onMemoryKey(e, i)}>
             <div>
               {m.text}
               {m.date && <div className="date">{m.date}</div>}
             </div>
-            <button title="Remove" onClick={() => onSave({ memories: p.memories.filter((_, j) => j !== i) })}>×</button>
+            <button title="Remove" tabIndex={-1} onClick={() => removeMemory(i)}>×</button>
           </div>
         ))}
         <form onSubmit={addMemory}>
-          <textarea rows="2" placeholder="That trip to the lake when it rained all weekend…" value={memory} onChange={(e) => setMemory(e.target.value)} />
+          <textarea
+            id="new-memory"
+            rows="2"
+            onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && addMemory(e)}
+            placeholder="That trip to the lake when it rained all weekend…" value={memory} onChange={(e) => setMemory(e.target.value)} />
           <div>
             <input type="date" value={memoryDate} onChange={(e) => setMemoryDate(e.target.value)} />
             <button>Add memory</button>
           </div>
+        </form>
+      </section>
+
+      <section>
+        <h2>Ideas <span className="count">{ideas.length > 0 && `${ideas.filter((x) => x.done).length} of ${ideas.length} done`}</span></h2>
+        {ideas.map((x, i) => (
+          <div className={x.done ? "idea done" : "idea"} key={i} tabIndex={0} title="Space ticks it, Delete removes it" onKeyDown={(e) => onIdeaKey(e, i)}>
+            <label>
+              <input type="checkbox" tabIndex={-1} checked={x.done} onChange={() => toggleIdea(i)} />
+              {x.text}
+            </label>
+            <button title="Remove" tabIndex={-1} onClick={() => removeIdea(i)}>×</button>
+          </div>
+        ))}
+        <form onSubmit={addIdea}>
+          <input id="new-idea" placeholder="Gift ideas, plans, things to ask them…" value={idea} onChange={(e) => setIdea(e.target.value)} />
+          <button>Add</button>
         </form>
       </section>
 

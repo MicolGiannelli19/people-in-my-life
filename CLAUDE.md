@@ -31,7 +31,7 @@ Needs Node 18+.
 - `index.html` — Vite entry page; it just loads `src/main.jsx`.
 - `src/` — the React UI:
   - `App.jsx` — people list, add person, photo upload, which person is selected.
-  - `Profile.jsx` — one person's page: name, interests, memories, delete.
+  - `Profile.jsx` — one person's page: name, interests, memories, ideas, delete.
   - `Interests.jsx` — the interests tree: collapse/expand, right-click or `+` to add inside, remove.
   - `MindMap.jsx` — the SVG mind map.
   - `api.js` — fetch wrapper and `photoUrl()`.
@@ -62,6 +62,7 @@ On macOS, data lives in `~/Library/Application Support/People in my life/data/`,
     { "name": "Climbing", "items": [] }
   ],
   "memories": [{ "text": "Rainy weekend at the lake", "date": "2025-08-14" }],
+  "ideas": [{ "text": "Get her the new Radiohead vinyl", "done": false }],
   "createdAt": "…",
   "updatedAt": "…"
 }
@@ -71,13 +72,15 @@ On macOS, data lives in `~/Library/Application Support/People in my life/data/`,
 
 Each profile shows a mind map: an SVG radial tree drawn by `src/MindMap.jsx`. The person is in the centre, with interests and a "Things we did together" branch around them.
 
+`ideas` is a brainstorming to-do list shown under "Ideas" on the profile. It is kept out of the mind map. Files without it read as `[]`.
+
 `memories[].date` is optional (empty string when unset). Memories are stored newest-added first.
 
 ## API
 
 - `GET /api/people` lists everyone, sorted by name
 - `POST /api/people` with `{ name }` creates a person
-- `GET | PUT | DELETE /api/people/:id`; PUT accepts `name`, `interests`, `memories`
+- `GET | PUT | DELETE /api/people/:id`; PUT accepts `name`, `interests`, `memories`, `ideas`
 - `POST /api/people/:id/photo` takes the raw image bytes as the body, with an image `Content-Type`
 - `GET /photos/:file`
 

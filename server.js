@@ -48,6 +48,7 @@ function cleanItems(list, depth = 0) {
 function loadFile(file) {
   const p = JSON.parse(fs.readFileSync(file, "utf8"));
   p.interests = cleanItems(p.interests);
+  if (!Array.isArray(p.ideas)) p.ideas = [];
   return p;
 }
 
@@ -87,6 +88,9 @@ function cleanPerson(input, existing) {
     memories: Array.isArray(input.memories)
       ? input.memories.map((m) => ({ text: str(m && m.text), date: str(m && m.date) })).filter((m) => m.text)
       : existing.memories,
+    ideas: Array.isArray(input.ideas)
+      ? input.ideas.map((x) => ({ text: str(x && x.text), done: !!(x && x.done) })).filter((x) => x.text)
+      : existing.ideas || [],
     updatedAt: new Date().toISOString(),
   };
 }
@@ -138,7 +142,7 @@ const server = http.createServer(async (req, res) => {
       const name = typeof input.name === "string" ? input.name.trim() : "";
       if (!name) return send(res, 400, { error: "name is required" });
       const now = new Date().toISOString();
-      const person = cleanPerson(input, { id: slugify(name), name, photo: null, interests: [], memories: [], createdAt: now });
+      const person = cleanPerson(input, { id: slugify(name), name, photo: null, interests: [], memories: [], ideas: [], createdAt: now });
       writePerson(person);
       return send(res, 201, person);
     }

@@ -49,3 +49,30 @@ section > .items > li > span { font-weight: bold; }
 .memory > div { flex: 1; }
 .memory .date { font-size: 11px; color: #666; margin-top: 2px; }
 .memory button { font-size: 11px; padding: 0 4px; }
+/* Keyboard focus: a dotted outline and yellow, like the hover colour. */
+#list li:focus, .items .name:focus, .memory:focus, .idea:focus { outline: 1px dotted #000; outline-offset: -1px; background: #ffc; }
+.items .name { padding: 0 2px; }
+aside h1 { display: flex; justify-content: space-between; align-items: center; }
+aside h1 button { font-size: 11px; font-weight: bold; padding: 0 6px; }
+kbd { font: 11px Verdana, Geneva, sans-serif; background: #f4f4f4; border: 1px solid #808080; border-bottom-width: 2px; padding: 0 4px; white-space: nowrap; }
+/* Help window */
+#help { padding: 0; border: 1px solid #808080; width: 520px; max-width: 90vw; max-height: 85vh; box-shadow: 4px 4px 0 #808080; }
+#help::backdrop { background: rgba(0, 0, 0, 0.3); }
+#help[open] { display: flex; flex-direction: column; }
+#help h1 { margin: 0; display: flex; justify-content: space-between; align-items: center; }
+#help h1 button { font-size: 11px; font-weight: bold; padding: 0 6px; }
+.help-body { padding: 8px 14px 12px; overflow-y: auto; }
+.help-body ul { padding-left: 18px; }
+.help-body h2 { font-size: 13px; margin: 16px 0 8px; padding: 3px 6px; background: #e0e8f0; border-bottom: 2px solid #036; color: #036; }
+.help-body table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.help-body caption { text-align: left; font-weight: bold; padding: 4px 0; }
+.help-body td { border: 1px solid #ccc; padding: 3px 6px; vertical-align: top; }
+.help-body td:first-child { width: 130px; }
+.help-body tr:nth-child(even) { background: #f4f4f4; }
+/* Ideas: a to-do list, ticked ones struck through in grey. */
+.idea { display: flex; gap: 6px; align-items: center; padding: 3px 8px; border: 1px solid #ccc; border-top: 0; }
+.idea:first-of-type { border-top: 1px solid #ccc; }
+.idea:nth-of-type(even) { background: #f4f4f4; }
+.idea label { flex: 1; display: flex; gap: 6px; align-items: center; }
+.idea.done label { text-decoration: line-through; color: #808080; }
+.idea button { font-size: 11px; padding: 0 4px; }
