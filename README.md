@@ -20,7 +20,7 @@ That builds the app at `out/People in my life-darwin-arm64/People in my life.app
 1. Drag **People in my life.app** into your Applications folder.
 2. The first time, right-click it and choose **Open**, then **Open** again. The app isn't signed with an Apple developer account, so macOS asks once. After that it opens normally.
 
-Your data is saved in `~/Library/Application Support/People in my life/data/`. To update the app, pull the latest code, run `npm run package` again and replace the old app in Applications. Your data is kept.
+Your data is saved in `~/Library/Application Support/People in my life/data/`. To update the app after changing the code, run `npm run install-app`. It builds the app, backs up your data to `~/Library/Application Support/People in my life/backups/`, and replaces the copy in Applications. Your data is kept.
 
 ## Run it in the browser instead
 
@@ -57,4 +57,5 @@ The `data/` folder in this repo is ignored by git, so your own people and photos
 | `npm run dev:mock` | The same, using `mock-data/` |
 | `npm run app` | Opens the current code in an app window, without building the `.app` |
 | `npm run package` | Builds the Mac app into `out/` |
+| `npm run install-app` | Builds the Mac app, backs up your data and installs it in Applications |
 | `npm run build` then `npm start` | Serves the built UI at http://localhost:3000 |

@@ -19,6 +19,7 @@ Without the dev server: `npm run build` writes the UI to `dist/`, then `npm star
 
 - `npm run app` builds the UI and opens it in an Electron window, without packaging.
 - `npm run package` builds `out/People in my life-darwin-arm64/People in my life.app`. Drag it to Applications. It isn't signed, so the first time: right-click → Open → Open.
+- `npm run install-app` (`install-app.js`) packages, quits the running app, backs up the data folder to `~/Library/Application Support/People in my life/backups/<timestamp>/` (keeps the newest 10), replaces `/Applications/People in my life.app` and opens it. Use this to update the installed app.
 
 `main.js` starts `server.js` inside the app on a free port and opens a window on it. The `.app` holds only `main.js`, `server.js`, `package.json` and `dist/` (see `forge.config.js`). React is bundled into `dist/`, so all npm packages are dev dependencies.
 
