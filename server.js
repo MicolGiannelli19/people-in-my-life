@@ -34,14 +34,18 @@ function slugify(name) {
   return id;
 }
 
-// Interests are a tree: [{ name, items: [{ name, items: [...] }] }].
+// Interests are a tree: [{ name, items: [{ name, items: [...] }], added }].
+// `added` is when the item was added (ISO time); items from before it existed have none.
 // Plain strings (the old flat format) become items with no children.
 function cleanItems(list, depth = 0) {
   if (!Array.isArray(list) || depth > 10) return [];
   return list
-    .map((x) => typeof x === "string"
-      ? { name: x.trim(), items: [] }
-      : { name: typeof x?.name === "string" ? x.name.trim() : "", items: cleanItems(x?.items, depth + 1) })
+    .map((x) => {
+      if (typeof x === "string") return { name: x.trim(), items: [] };
+      const item = { name: typeof x?.name === "string" ? x.name.trim() : "", items: cleanItems(x?.items, depth + 1) };
+      if (typeof x?.added === "string" && x.added) item.added = x.added;
+      return item;
+    })
     .filter((x) => x.name);
 }
 

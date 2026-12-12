@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Interests are nested: each item has a name and its own items.
 // A path like "0.2" means: 3rd item inside the 1st top-level item.
@@ -20,9 +20,41 @@ function focusPath(path) {
 
 const parentOf = (path) => path.split(".").slice(0, -1).join(".");
 
+// Path of the most recently added interest, at any depth. Items from before
+// `added` was recorded have none; if none has it, the last top-level interest.
+export function latestPath(tree) {
+  let best = null, bestAt = "";
+  const walk = (list, parent) => list.forEach((it, i) => {
+    const path = parent ? `${parent}.${i}` : String(i);
+    if (it.added && it.added >= bestAt) { best = path; bestAt = it.added; }
+    walk(it.items, path);
+  });
+  walk(tree, "");
+  return best ?? (tree.length ? String(tree.length - 1) : null);
+}
+
 export default function Interests({ interests, onChange }) {
   const [openPath, setOpenPath] = useState(null); // which item shows its "add inside" box
   const [collapsed, setCollapsed] = useState(() => new Set()); // paths whose sub-items are hidden
+
+  // ⇧⌘I (in App.jsx) asks for the newest interest: open what it's inside, then select it.
+  const latest = useRef(null);
+  latest.current = () => {
+    const path = latestPath(interests);
+    if (!path) return;
+    const ancestors = path.split(".").map((_, i, all) => all.slice(0, i).join(".")).slice(1);
+    setCollapsed((s) => { const n = new Set(s); ancestors.forEach((a) => n.delete(a)); return n; });
+    setTimeout(() => { // after the list redraws with those opened
+      const el = document.querySelector(`.items [data-path="${path}"]`);
+      el?.focus();
+      el?.scrollIntoView({ block: "nearest" });
+    });
+  };
+  useEffect(() => {
+    const listener = () => latest.current();
+    addEventListener("focus-latest-interest", listener);
+    return () => removeEventListener("focus-latest-interest", listener);
+  }, []);
 
   const expand = (path) => setCollapsed((s) => { const n = new Set(s); n.delete(path); return n; });
 
@@ -41,7 +73,7 @@ export default function Interests({ interests, onChange }) {
   function addInside(path, name) {
     const tree = structuredClone(interests);
     const [list, i] = locate(tree, path);
-    list[i].items.push({ name, items: [] });
+    list[i].items.push({ name, items: [], added: new Date().toISOString() });
     return onChange(tree);
   }
 

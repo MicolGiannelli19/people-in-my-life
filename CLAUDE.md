@@ -68,7 +68,7 @@ On macOS, data lives in `~/Library/Application Support/People in my life/data/`,
 }
 ```
 
-`interests` is a tree: every item has a `name` and its own `items`, nested to any depth (the server caps it at 10). Old flat string interests are converted to items when read. In the UI, items are addressed by index paths like `"0.2.1"`.
+`interests` is a tree: every item has a `name` and its own `items`, nested to any depth (the server caps it at 10). Items also have `added` (ISO time) when they were added, which ⇧⌘I uses to jump to the newest one; older items have none. Old flat string interests are converted to items when read. In the UI, items are addressed by index paths like `"0.2.1"`.
 
 Each profile shows a mind map: an SVG radial tree drawn by `src/MindMap.jsx`. The person is in the centre, with interests and a "Things we did together" branch around them.
 

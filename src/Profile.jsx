@@ -4,7 +4,24 @@ import Interests from "./Interests.jsx";
 import MindMap from "./MindMap.jsx";
 
 // One person's page. Mounted with key={person.id}, so its local state resets when you switch people.
-export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) {
+// A profile section whose heading collapses and expands it (also ⌘1–⌘4, see App.jsx).
+// `note` stays in the heading when it's collapsed, e.g. how many things are inside.
+function Section({ id, title, shortcut, note, closed, onToggle, children }) {
+  return (
+    <section>
+      <h2>
+        <button className="section-toggle" aria-expanded={!closed} title={`${closed ? "Expand" : "Collapse"} (⌘${shortcut})`} onClick={() => onToggle(id)}>
+          {closed ? "▸" : "▾"} {title}
+        </button>
+        {note && <> <span className="count">{note}</span></>}
+      </h2>
+      {!closed && children}
+    </section>
+  );
+}
+
+export default function Profile({ person: p, onSave, onDelete, onChoosePhoto, closed, onToggleSection }) {
+  const sec = (id) => ({ id, closed: closed.has(id), onToggle: onToggleSection });
   const [interest, setInterest] = useState("");
   const [memory, setMemory] = useState("");
   const [memoryDate, setMemoryDate] = useState("");
@@ -22,7 +39,7 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
     e.preventDefault();
     const name = interest.trim();
     if (!name) return;
-    await onSave({ interests: [...p.interests, { name, items: [] }] });
+    await onSave({ interests: [...p.interests, { name, items: [], added: new Date().toISOString() }] });
     setInterest("");
     interestInput.current?.focus();
   }
@@ -109,14 +126,12 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
       </div>
 
       {(p.interests.length > 0 || p.memories.length > 0) && (
-        <section>
-          <h2>Mind map</h2>
+        <Section {...sec("map")} title="Mind map" shortcut="1">
           <MindMap person={p} />
-        </section>
+        </Section>
       )}
 
-      <section>
-        <h2>Interests</h2>
+      <Section {...sec("interests")} title="Interests" shortcut="2" note={closed.has("interests") && p.interests.length > 0 && `(${p.interests.length})`}>
         {p.interests.length
           ? <>
               <Interests interests={p.interests} onChange={(interests) => onSave({ interests })} />
@@ -127,10 +142,9 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
           <input id="new-interest" ref={interestInput} placeholder="e.g. music, climbing, Studio Ghibli" value={interest} onChange={(e) => setInterest(e.target.value)} />
           <button>Add</button>
         </form>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Things we did together</h2>
+      <Section {...sec("memories")} title="Things we did together" shortcut="3" note={closed.has("memories") && p.memories.length > 0 && `(${p.memories.length})`}>
         {p.memories.map((m, i) => (
           <div className="memory" key={i} tabIndex={0} title="Delete key removes it" onKeyDown={(e) => onMemoryKey(e, i)}>
             <div>
@@ -151,10 +165,9 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
             <button>Add memory</button>
           </div>
         </form>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Ideas <span className="count">{ideas.length > 0 && `${ideas.filter((x) => x.done).length} of ${ideas.length} done`}</span></h2>
+      <Section {...sec("ideas")} title="Ideas" shortcut="4" note={ideas.length > 0 && `${ideas.filter((x) => x.done).length} of ${ideas.length} done`}>
         {ideas.map((x, i) => (
           <div className={x.done ? "idea done" : "idea"} key={i} tabIndex={0} title="Space ticks it, Delete removes it" onKeyDown={(e) => onIdeaKey(e, i)}>
             <label>
@@ -168,7 +181,7 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto }) 
           <input id="new-idea" placeholder="Gift ideas, plans, things to ask them…" value={idea} onChange={(e) => setIdea(e.target.value)} />
           <button>Add</button>
         </form>
-      </section>
+      </Section>
 
       <div><button onClick={onDelete}>Delete {p.name}</button></div>
     </div>

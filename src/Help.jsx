@@ -5,22 +5,29 @@ import { forwardRef } from "react";
 const SHORTCUTS = [
   ["Anywhere, even while typing in a box", [
     ["⌘ /", "Open or close this help"],
-    ["⌘ N", "Add someone new"],
+    ["⌘ N", "Add someone new (opens the + box)"],
+    ["⌘ F", "Search people by name"],
     ["⌘ J / ⌘ K", "Next / previous person"],
     ["⌘ E", "Edit the name"],
     ["⌘ P", "Add or change the photo"],
     ["⌘ I", "Add an interest"],
-    ["⇧ ⌘ I", "Go to the interests list"],
+    ["⇧ ⌘ I", "Go to the interest you added last"],
     ["⌘ D", "Add a thing we did together"],
     ["⇧ ⌘ D", "Go to the things we did together"],
     ["⌘ B", "Add an idea to the to-do list"],
     ["⇧ ⌘ B", "Go to the ideas list"],
+    ["⌘ 1 / ⌘ 2 / ⌘ 3 / ⌘ 4", "Collapse or expand Mind map / Interests / Things we did together / Ideas"],
     ["⌘ ⌫", "Delete this person (asks first; not while typing in a box)"],
   ]],
   ["In a text box", [
     ["Enter", "Add or save"],
     ["⌘ Enter", "Add the memory (Enter alone starts a new line)"],
     ["Esc", "Leave the box (the name goes back to how it was)"],
+  ]],
+  ["In the search box and the people list", [
+    ["Enter", "Open the top match, or the person selected"],
+    ["↑ / ↓", "Move between the search box and the people it found"],
+    ["Esc", "Clear the search"],
   ]],
   ["In the interests list", [
     ["↑ / ↓", "Move up / down"],
@@ -53,8 +60,10 @@ const Help = forwardRef(function Help(_, ref) {
           Everything stays on this computer.
         </p>
         <ul>
-          <li>Add someone with the box at the top left, then pick them in the list.</li>
+          <li>Press <kbd>+</kbd> at the top left to add someone, then pick them in the list.</li>
+          <li>Type in the search box above the list to find someone, then press Enter to open them.</li>
           <li>Click a photo to change it.</li>
+          <li>Click a section's heading (Interests, Ideas…) to collapse or expand it.</li>
           <li>Click the name to rename. The change saves when you leave the box.</li>
           <li>Right-click an interest, or press <kbd>+</kbd> next to it, to add something inside it (for example Music → Radiohead → Karma Police).</li>
           <li>The mind map draws itself from the interests and the things you did together.</li>
