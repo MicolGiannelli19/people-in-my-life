@@ -284,6 +284,23 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, person);
     }
 
+    // PUT /api/people/:id/photos/:file — replace one photo with an edited copy (raw image body).
+    // It gets a new file name in the same place in the list, so nothing shows the old one from cache.
+    if (req.method === "PUT" && parts[3] === "photos" && parts.length === 5) {
+      const old = parts[4];
+      if (!person.photos.includes(old)) return send(res, 404, { error: "photo not found" });
+      const ext = IMAGE_TYPES[(req.headers["content-type"] || "").split(";")[0]];
+      if (!ext) return send(res, 400, { error: "use a jpg, png, webp or gif image" });
+      const data = await readBody(req);
+      const file = `${id}--${crypto.randomBytes(4).toString("hex")}.${ext}`;
+      fs.writeFileSync(path.join(PHOTOS_DIR, file), data);
+      fs.rmSync(path.join(PHOTOS_DIR, old), { force: true });
+      setPhotos(person, person.photos.map((f) => (f === old ? file : f)));
+      person.updatedAt = new Date().toISOString();
+      writePerson(person);
+      return send(res, 200, person);
+    }
+
     // DELETE /api/people/:id/photos/:file — remove one photo
     if (req.method === "DELETE" && parts[3] === "photos" && parts.length === 5) {
       const file = parts[4];

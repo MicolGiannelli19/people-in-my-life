@@ -113,3 +113,17 @@ kbd { font: 11px Verdana, Geneva, sans-serif; background: #f4f4f4; border: 1px s
 .head-photo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .flicker { display: flex; align-items: center; gap: 6px; }
 .flicker button { font-size: 11px; font-weight: bold; padding: 0 6px; }
+/* Crop window: the photo with a draggable box; outside the box is darkened. */
+#crop { padding: 0; border: 1px solid #808080; box-shadow: 4px 4px 0 #808080; max-width: 95vw; }
+#crop::backdrop { background: rgba(0, 0, 0, 0.5); }
+#crop h1 { margin: 0; }
+.crop-area { position: relative; margin: 12px auto 0; width: fit-content; overflow: hidden; user-select: none; touch-action: none; }
+.crop-area img { display: block; max-width: min(720px, 85vw); max-height: 65vh; }
+.crop-box { position: absolute; box-sizing: border-box; border: 1px dashed #fff; outline: 1px solid #000; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5); cursor: move; }
+.crop-handle { position: absolute; width: 10px; height: 10px; background: #fff; border: 1px solid #000; }
+.crop-handle.nw { left: -6px; top: -6px; cursor: nwse-resize; }
+.crop-handle.ne { right: -6px; top: -6px; cursor: nesw-resize; }
+.crop-handle.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.crop-handle.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.crop-buttons { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 12px; }
+.crop-buttons .count { margin: 0 8px; }

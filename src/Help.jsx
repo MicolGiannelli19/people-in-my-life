@@ -46,9 +46,14 @@ const SHORTCUTS = [
   ["In the big photo window", [
     ["← / →", "Previous / next photo"],
     ["P", "Make this photo the profile picture"],
+    ["E", "Crop or rotate this photo"],
     ["Delete", "Remove this photo (asks first)"],
     ["⌘ P", "Add photos"],
     ["Esc", "Close"],
+  ]],
+  ["In the crop window (when adding or editing a photo)", [
+    ["Enter", "Use the cropped photo"],
+    ["Esc", "Skip this photo"],
   ]],
   ["In the ideas list", [
     ["↑ / ↓", "Move up / down"],
@@ -72,7 +77,7 @@ const Help = forwardRef(function Help(_, ref) {
         <ul>
           <li>Press <kbd>+</kbd> at the top left to add someone, then pick them in the list.</li>
           <li>Type in the search box above the list to find someone, then press Enter to open them.</li>
-          <li>A person can have several photos. Use ‹ › under their photo to flick through them, or click it to see it bigger. There you can add photos (pick several at once), make one the profile picture, or remove one. ← and → flick through them there too.</li>
+          <li>A person can have several photos. Use ‹ › under their photo to flick through them, or click it to see it bigger. There you can add photos (pick several at once), crop or rotate one with Edit…, make one the profile picture, or remove one. New photos open in a crop window first, where you can also rotate them. ← and → flick through them there too.</li>
           <li>Click a section's heading (Interests, Ideas…) to collapse or expand it.</li>
           <li>Click the name to rename. The change saves when you leave the box.</li>
           <li>Right-click an interest, or press <kbd>+</kbd> next to it, to add something inside it (for example Music → Radiohead → Karma Police).</li>

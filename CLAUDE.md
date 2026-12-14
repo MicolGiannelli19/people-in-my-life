@@ -32,6 +32,7 @@ Needs Node 18+.
 - `src/` — the React UI:
   - `App.jsx` — people list, People / Hidden tabs and the hidden tab's auto-lock, add person, photo upload and the big-photo window, which person is selected.
   - `HiddenLock.jsx` — the hidden tab's set-password, unlock and change-password forms.
+  - `Cropper.jsx` — the crop-and-rotate window, done in the browser with a canvas. Every photo picked goes through it before upload; "Edit…" in the big-photo window uses it on an existing photo.
   - `Profile.jsx` — one person's page: name, interests, memories, ideas, delete.
   - `Interests.jsx` — the interests tree: collapse/expand, right-click or `+` to add inside, remove.
   - `MindMap.jsx` — the SVG mind map.
@@ -90,6 +91,7 @@ Each profile shows a mind map: an SVG radial tree drawn by `src/MindMap.jsx`. Th
 - `POST /api/people` with `{ name, hidden? }` creates a person (hidden needs a key)
 - `GET | PUT | DELETE /api/people/:id`; PUT accepts `name`, `interests`, `memories`, `ideas`, `hidden`, and `photos` (a reorder of their own photos only). Hiding needs a password to be set.
 - `POST /api/people/:id/photo` adds a photo: the raw image bytes as the body, with an image `Content-Type`
+- `PUT /api/people/:id/photos/:file` replaces one photo with an edited copy (raw image body); it gets a new file name in the same place in the list
 - `DELETE /api/people/:id/photos/:file` removes one photo
 - `GET /api/hidden` → `{ hasPassword, unlocked }`; `POST /api/hidden/password` with `{ password, current? }` sets or changes it and returns `{ key }`; `POST /api/hidden/unlock` with `{ password }` returns `{ key }`; `POST /api/hidden/lock` forgets the key
 - `GET /photos/:file`

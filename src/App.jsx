@@ -3,6 +3,7 @@ import { api, request, photoUrl, photoFileUrl, photosOf, setUnlockKey } from "./
 import Profile from "./Profile.jsx";
 import Help from "./Help.jsx";
 import { HiddenLock, ChangePassword } from "./HiddenLock.jsx";
+import Cropper from "./Cropper.jsx";
 
 // The hidden tab locks after this long without a click, key press or scroll.
 const HIDDEN_TIMEOUT = 3 * 60 * 1000;
@@ -44,6 +45,10 @@ export default function App() {
   const photoView = useRef(null); // the big-photo window
   const [viewId, setViewId] = useState(null); // whose photos it shows
   const [viewIndex, setViewIndex] = useState(0); // which of their photos
+  // The crop-and-rotate window: { file, title, n, total, resolve }. cropOrSkip() opens it and
+  // resolves with the edited image, or null if skipped.
+  const [cropping, setCropping] = useState(null);
+  const cropOrSkip = (file, extra) => new Promise((resolve) => setCropping({ file, ...extra, resolve }));
 
   // Two tabs: "people", and "hidden", which needs the password. `people` holds the open tab's list.
   // The hidden tab locks again when you leave it (and when the app restarts).
@@ -215,6 +220,7 @@ export default function App() {
     if (help.current.open) return;
     // In the big-photo window only ⌘P (add photos) works; its other keys are on the dialog.
     if (photoView.current.open && e.key.toLowerCase() !== "p") return;
+    if (cropping) return; // the crop window has its own keys
 
     const move = (step) => { // through the people the list is showing
       if (!shown.length) return;
@@ -303,6 +309,14 @@ export default function App() {
     setViewIndex(0);
   }
 
+  // Crop or rotate a photo already added; it replaces the old one in the same place.
+  async function editPhoto() {
+    const file = await (await fetch(photoFileUrl(viewed, viewedFile))).blob();
+    const image = await cropOrSkip(file, { title: "Crop or rotate the photo" });
+    setCropping(null);
+    if (image) replace(await api("PUT", `/api/people/${viewId}/photos/${viewedFile}`, image, image.type));
+  }
+
   async function removePhoto() {
     if (!confirm("Remove this photo?")) return;
     replace(await api("DELETE", `/api/people/${viewId}/photos/${viewedFile}`));
@@ -314,15 +328,19 @@ export default function App() {
     photoInput.current.click();
   }
 
-  // Upload the chosen photos one by one. If the big-photo window is open, show the last one added.
+  // Crop and rotate the chosen photos one by one, uploading each. If the big-photo window
+  // is open, show the last one added.
   async function uploadPhoto(e) {
     const files = [...e.target.files];
     e.target.value = "";
     let p;
-    for (const file of files) {
-      p = await api("POST", `/api/people/${photoFor.current}/photo`, file, file.type);
+    for (const [i, file] of files.entries()) {
+      const image = await cropOrSkip(file, { n: i + 1, total: files.length });
+      if (!image) continue;
+      p = await api("POST", `/api/people/${photoFor.current}/photo`, image, image.type);
       replace(p);
     }
+    setCropping(null);
     if (p && photoView.current.open && viewId === p.id) setViewIndex(p.photos.length - 1);
   }
 
@@ -411,6 +429,7 @@ export default function App() {
           else if (e.key === "ArrowRight") { e.preventDefault(); flick(1); }
           else if ((e.key === "p" || e.key === "P") && viewedFile && viewedFile !== viewed.photo) { e.preventDefault(); makeProfilePicture(); }
           else if ((e.key === "Delete" || e.key === "Backspace") && viewedFile) { e.preventDefault(); removePhoto(); }
+          else if ((e.key === "e" || e.key === "E") && viewedFile) { e.preventDefault(); editPhoto(); }
         }}
       >
         <h1>
@@ -428,9 +447,11 @@ export default function App() {
           {viewedFile && <span className="count">{viewedPhotos.indexOf(viewedFile) + 1} of {viewedPhotos.length}{viewedFile === viewed.photo && " · profile picture"}</span>}
           <button title="⌘P" onClick={() => choosePhoto(viewId)}>Add photos…</button>
           {viewedFile && viewedFile !== viewed.photo && <button title="P" onClick={makeProfilePicture}>Make profile picture</button>}
+          {viewedFile && <button title="E" onClick={editPhoto}>Edit…</button>}
           {viewedFile && <button title="Delete" onClick={removePhoto}>Remove this photo</button>}
         </p>
       </dialog>
+      {cropping && <Cropper key={cropping.n || 0} file={cropping.file} title={cropping.title} n={cropping.n} total={cropping.total} onDone={cropping.resolve} />}
       <input type="file" ref={photoInput} accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={uploadPhoto} />
     </>
   );
