@@ -22,6 +22,12 @@ That builds the app at `out/People in my life-darwin-arm64/People in my life.app
 
 Your data is saved in `~/Library/Application Support/People in my life/data/`. To update the app after changing the code, run `npm run install-app`. It builds the app, backs up your data to `~/Library/Application Support/People in my life/backups/`, and replaces the copy in Applications. Your data is kept.
 
+## Hidden people
+
+Press **Hide** at the bottom of someone's page to move them to the **Hidden** tab. The first time, you set a password for it. The tab locks when you go back to People, press Lock, quit the app, or after 3 minutes without activity. To bring someone back, open them in the Hidden tab and press **Unhide**.
+
+The password keeps hidden people off the screen. It doesn't encrypt their files, which stay readable in the data folder. If you forget it, quit the app, delete `settings.json` in the data folder and set a new one.
+
 ## Run it in the browser instead
 
 ```

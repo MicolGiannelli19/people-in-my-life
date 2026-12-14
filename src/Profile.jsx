@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { photoUrl } from "./api.js";
+import { useEffect, useRef, useState } from "react";
+import { photoFileUrl, photosOf } from "./api.js";
 import Interests from "./Interests.jsx";
 import MindMap from "./MindMap.jsx";
 
@@ -20,12 +20,17 @@ function Section({ id, title, shortcut, note, closed, onToggle, children }) {
   );
 }
 
-export default function Profile({ person: p, onSave, onDelete, onChoosePhoto, closed, onToggleSection }) {
+export default function Profile({ person: p, onSave, onDelete, onToggleHidden, onChoosePhoto, onViewPhoto, closed, onToggleSection }) {
   const sec = (id) => ({ id, closed: closed.has(id), onToggle: onToggleSection });
   const [interest, setInterest] = useState("");
   const [memory, setMemory] = useState("");
   const [memoryDate, setMemoryDate] = useState("");
   const [idea, setIdea] = useState("");
+  const photos = photosOf(p);
+  const [photoIndex, setPhotoIndex] = useState(0); // which photo the head shows; 0 is the profile picture
+  const shownPhoto = photos[Math.min(photoIndex, photos.length - 1)];
+  useEffect(() => setPhotoIndex(0), [p.photo]); // a new profile picture: show it
+  const flick = (step) => setPhotoIndex((i) => (Math.min(i, photos.length - 1) + step + photos.length) % photos.length);
   const interestInput = useRef(null);
   const ideas = p.ideas || [];
 
@@ -113,9 +118,18 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto, cl
   return (
     <div>
       <div className="profile-head">
-        {photoUrl(p)
-          ? <img src={photoUrl(p)} width="120" title="Click to change photo" onClick={onChoosePhoto} />
-          : <button onClick={onChoosePhoto}>Add a photo</button>}
+        {shownPhoto
+          ? <div className="head-photo">
+              <img src={photoFileUrl(p, shownPhoto)} width="120" title="Click to see it bigger (⇧⌘P)" onClick={() => onViewPhoto(photos.indexOf(shownPhoto))} />
+              {photos.length > 1 && (
+                <div className="flicker">
+                  <button title="Previous photo" onClick={() => flick(-1)}>‹</button>
+                  <span className="count">{photos.indexOf(shownPhoto) + 1} / {photos.length}</span>
+                  <button title="Next photo" onClick={() => flick(1)}>›</button>
+                </div>
+              )}
+            </div>
+          : <button onClick={onChoosePhoto}>Add photos</button>}
         <input
           id="name"
           defaultValue={p.name}
@@ -183,7 +197,12 @@ export default function Profile({ person: p, onSave, onDelete, onChoosePhoto, cl
         </form>
       </Section>
 
-      <div><button onClick={onDelete}>Delete {p.name}</button></div>
+      <div className="profile-actions">
+        <button onClick={onToggleHidden} title={p.hidden ? "Move back to People (⇧⌘H)" : "Move to the password-protected Hidden tab (⇧⌘H)"}>
+          {p.hidden ? `Unhide ${p.name}` : `Hide ${p.name}`}
+        </button>
+        <button onClick={onDelete}>Delete {p.name}</button>
+      </div>
     </div>
   );
 }

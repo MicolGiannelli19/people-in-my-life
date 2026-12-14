@@ -14,7 +14,8 @@ aside > .hint { margin: 6px 8px; }
 #list li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; border-bottom: 1px solid #ccc; }
 #list li:hover { background: #ffc; }
 #list li.current { background: #cde; font-weight: bold; }
-#list img { height: 40px; width: 40px; object-fit: cover; border: 1px solid #808080; }
+#list img, #list .blank-photo { flex: none; height: 40px; width: 40px; object-fit: cover; border: 1px solid #808080; }
+#list .add-photo { margin-left: auto; flex: none; font-size: 11px; padding: 0 4px; }
 main { padding: 12px 16px; min-height: 300px; }
 section { margin: 20px 0; }
 section h2 { font-size: 13px; margin: 0 0 8px; padding: 3px 6px; background: #e0e8f0; border-bottom: 2px solid #036; color: #036; }
@@ -80,3 +81,35 @@ kbd { font: 11px Verdana, Geneva, sans-serif; background: #f4f4f4; border: 1px s
 .idea label { flex: 1; display: flex; gap: 6px; align-items: center; }
 .idea.done label { text-decoration: line-through; color: #808080; }
 .idea button { font-size: 11px; padding: 0 4px; }
+/* People / Hidden tabs: raised buttons, the selected one joined to the list below. */
+.tabs { display: flex; gap: 2px; padding: 0 8px; margin-bottom: 8px; border-bottom: 1px solid #808080; }
+.tabs button { flex: 1; border: 1px solid #808080; border-bottom: 0; background: #e0e0e0; padding: 2px 6px; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { background: #fff; font-weight: bold; }
+.lock-row { margin: 8px; }
+/* The hidden tab's password forms. */
+.lock { max-width: 320px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.lock h2 { font-size: 13px; margin: 0; padding: 3px 6px; align-self: stretch; background: #e0e8f0; border-bottom: 2px solid #036; color: #036; }
+.lock p { margin: 0; }
+.lock input { width: 220px; }
+.error { color: #c00; }
+.notice { background: #ffc; border: 1px solid #cc9; padding: 4px 8px; }
+.change-password { margin-top: 20px; }
+.change-password summary { cursor: pointer; color: #00c; }
+.change-password .lock { margin-top: 8px; }
+.profile-actions { display: flex; gap: 8px; }
+/* Big photo window: click a photo to open it. */
+#photo-view { padding: 0; border: 1px solid #808080; box-shadow: 4px 4px 0 #808080; max-width: 90vw; }
+#photo-view::backdrop { background: rgba(0, 0, 0, 0.5); }
+#photo-view h1 { margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+#photo-view h1 button { font-size: 11px; font-weight: bold; padding: 0 6px; }
+.viewer { display: flex; align-items: center; gap: 8px; padding: 12px 8px 0; }
+#photo-view img { display: block; width: min(640px, 75vw); height: auto; max-height: 70vh; object-fit: contain; }
+.viewer .flick { font-size: 20px; font-weight: bold; padding: 8px 10px; }
+#photo-view p { text-align: center; margin: 12px; }
+.viewer-buttons { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.viewer-buttons .count { margin-right: 8px; }
+#list img, .profile-head img { cursor: zoom-in; }
+/* Several photos: ‹ 2 / 5 › under the profile picture. */
+.head-photo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.flicker { display: flex; align-items: center; gap: 6px; }
+.flicker button { font-size: 11px; font-weight: bold; padding: 0 6px; }

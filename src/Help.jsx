@@ -9,7 +9,10 @@ const SHORTCUTS = [
     ["⌘ F", "Search people by name"],
     ["⌘ J / ⌘ K", "Next / previous person"],
     ["⌘ E", "Edit the name"],
-    ["⌘ P", "Add or change the photo"],
+    ["⌘ P", "Add photos"],
+    ["⇧ ⌘ P", "Open the photos big, to flick through and edit them"],
+    ["⇧ ⌘ H", "Hide this person, or unhide them in the Hidden tab"],
+    ["⌘ T", "Switch between the People and Hidden tabs"],
     ["⌘ I", "Add an interest"],
     ["⇧ ⌘ I", "Go to the interest you added last"],
     ["⌘ D", "Add a thing we did together"],
@@ -40,6 +43,13 @@ const SHORTCUTS = [
     ["↑ / ↓", "Move up / down"],
     ["Delete", "Remove it"],
   ]],
+  ["In the big photo window", [
+    ["← / →", "Previous / next photo"],
+    ["P", "Make this photo the profile picture"],
+    ["Delete", "Remove this photo (asks first)"],
+    ["⌘ P", "Add photos"],
+    ["Esc", "Close"],
+  ]],
   ["In the ideas list", [
     ["↑ / ↓", "Move up / down"],
     ["Space", "Tick it off, or untick it"],
@@ -62,12 +72,14 @@ const Help = forwardRef(function Help(_, ref) {
         <ul>
           <li>Press <kbd>+</kbd> at the top left to add someone, then pick them in the list.</li>
           <li>Type in the search box above the list to find someone, then press Enter to open them.</li>
-          <li>Click a photo to change it.</li>
+          <li>A person can have several photos. Use ‹ › under their photo to flick through them, or click it to see it bigger. There you can add photos (pick several at once), make one the profile picture, or remove one. ← and → flick through them there too.</li>
           <li>Click a section's heading (Interests, Ideas…) to collapse or expand it.</li>
           <li>Click the name to rename. The change saves when you leave the box.</li>
           <li>Right-click an interest, or press <kbd>+</kbd> next to it, to add something inside it (for example Music → Radiohead → Karma Police).</li>
           <li>The mind map draws itself from the interests and the things you did together.</li>
           <li>Ideas is a to-do list for brainstorming (gifts, plans, things to ask). It stays out of the mind map.</li>
+          <li>Press <b>Hide</b> at the bottom of someone's page to move them to the <b>Hidden</b> tab, which needs a password. The first time, you set the password. Open them there and press <b>Unhide</b> to move them back.</li>
+          <li>The Hidden tab locks again when you go back to People, press Lock, quit the app, or after 3 minutes without activity. If you forget the password, quit the app and delete <code>settings.json</code> in the data folder, then set a new one. Your hidden people stay hidden.</li>
         </ul>
 
         <h2>Keyboard shortcuts</h2>

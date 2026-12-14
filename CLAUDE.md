@@ -30,7 +30,8 @@ Needs Node 18+.
 - `server.js` — plain Node `http` server: the JSON API, photos, and the built UI from `dist/`. No dependencies. Binds to `127.0.0.1` only.
 - `index.html` — Vite entry page; it just loads `src/main.jsx`.
 - `src/` — the React UI:
-  - `App.jsx` — people list, add person, photo upload, which person is selected.
+  - `App.jsx` — people list, People / Hidden tabs and the hidden tab's auto-lock, add person, photo upload and the big-photo window, which person is selected.
+  - `HiddenLock.jsx` — the hidden tab's set-password, unlock and change-password forms.
   - `Profile.jsx` — one person's page: name, interests, memories, ideas, delete.
   - `Interests.jsx` — the interests tree: collapse/expand, right-click or `+` to add inside, remove.
   - `MindMap.jsx` — the SVG mind map.
@@ -46,7 +47,8 @@ On macOS, data lives in `~/Library/Application Support/People in my life/data/`,
 `mock-data/` holds three made-up people for trying the app (`npm run dev:mock`). It is committed; keep it fictional.
 
 - `people/<id>.json` — one file per person. The id is a slug of the name, set at creation, and does not change on rename.
-- `photos/<id>.<ext>` — one photo per person (jpg, png, webp or gif).
+- `photos/<id>--<random>.<ext>` — a person's photos (jpg, png, webp or gif). Older single photos are `<id>.<ext>`. Ids never contain `--`, so the server finds a photo's owner from its name.
+- `settings.json` — the hidden tab's password, as a salted scrypt hash (`hiddenPassword`). Deleting it resets the password; hidden people stay hidden.
 
 ## Person file shape
 
@@ -54,7 +56,9 @@ On macOS, data lives in `~/Library/Application Support/People in my life/data/`,
 {
   "id": "anna",
   "name": "Anna",
-  "photo": "anna.jpg",
+  "photo": "anna--3f9a01c2.jpg",
+  "photos": ["anna--3f9a01c2.jpg", "anna--b71e44d0.png"],
+  "hidden": true,
   "interests": [
     { "name": "Music", "items": [
       { "name": "Radiohead", "items": [{ "name": "Karma Police", "items": [] }] }
@@ -74,14 +78,20 @@ Each profile shows a mind map: an SVG radial tree drawn by `src/MindMap.jsx`. Th
 
 `ideas` is a brainstorming to-do list shown under "Ideas" on the profile. It is kept out of the mind map. Files without it read as `[]`.
 
+`photos` lists the person's photos; the first is the profile picture, and `photo` always equals it. Files with only `photo` read as `photos: [photo]`.
+
+`hidden` is only written when true. Hidden people are left out of `GET /api/people` and answer 404 everywhere (photos included) unless the request carries an unlock key: the `X-Unlock` header, or `?key=` on photo URLs. `POST /api/hidden/unlock` returns a key. Keys live in server memory and expire after 3 minutes without use; the UI also locks itself after 3 minutes without mouse or keyboard activity, and when you leave the Hidden tab.
+
 `memories[].date` is optional (empty string when unset). Memories are stored newest-added first.
 
 ## API
 
-- `GET /api/people` lists everyone, sorted by name
-- `POST /api/people` with `{ name }` creates a person
-- `GET | PUT | DELETE /api/people/:id`; PUT accepts `name`, `interests`, `memories`, `ideas`
-- `POST /api/people/:id/photo` takes the raw image bytes as the body, with an image `Content-Type`
+- `GET /api/people` lists everyone not hidden, sorted by name; `?hidden=1` lists only the hidden (needs a key)
+- `POST /api/people` with `{ name, hidden? }` creates a person (hidden needs a key)
+- `GET | PUT | DELETE /api/people/:id`; PUT accepts `name`, `interests`, `memories`, `ideas`, `hidden`, and `photos` (a reorder of their own photos only). Hiding needs a password to be set.
+- `POST /api/people/:id/photo` adds a photo: the raw image bytes as the body, with an image `Content-Type`
+- `DELETE /api/people/:id/photos/:file` removes one photo
+- `GET /api/hidden` → `{ hasPassword, unlocked }`; `POST /api/hidden/password` with `{ password, current? }` sets or changes it and returns `{ key }`; `POST /api/hidden/unlock` with `{ password }` returns `{ key }`; `POST /api/hidden/lock` forgets the key
 - `GET /photos/:file`
 
 ## Conventions
