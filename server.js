@@ -327,7 +327,8 @@ function start(port = PORT) {
   });
 }
 
-module.exports = { start, DATA_DIR };
+// hasPassword and newUnlockKey are for main.js, which unlocks the hidden tab with Touch ID.
+module.exports = { start, DATA_DIR, hasPassword, newUnlockKey };
 
 if (require.main === module) {
   start().then((port) => console.log(`People in my life → http://localhost:${port}  (data: ${DATA_DIR})`));

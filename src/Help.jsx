@@ -84,6 +84,7 @@ const Help = forwardRef(function Help(_, ref) {
           <li>The mind map draws itself from the interests and the things you did together.</li>
           <li>Ideas is a to-do list for brainstorming (gifts, plans, things to ask). It stays out of the mind map.</li>
           <li>Press <b>Hide</b> at the bottom of someone's page to move them to the <b>Hidden</b> tab, which needs a password. The first time, you set the password. Open them there and press <b>Unhide</b> to move them back.</li>
+          <li>In the Mac app you can open the Hidden tab with Touch ID instead of the password, if your Mac has it. Any fingerprint set up for your Mac account works.</li>
           <li>The Hidden tab locks again when you go back to People, press Lock, quit the app, or after 3 minutes without activity. If you forget the password, quit the app and delete <code>settings.json</code> in the data folder, then set a new one. Your hidden people stay hidden.</li>
         </ul>
 
