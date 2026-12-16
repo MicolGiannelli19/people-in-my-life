@@ -26,6 +26,8 @@ Your data is saved in `~/Library/Application Support/People in my life/data/`. T
 
 Press **Hide** at the bottom of someone's page to move them to the **Hidden** tab. The first time, you set a password for it. The tab locks when you go back to People, press Lock, quit the app, or after 3 minutes without activity. To bring someone back, open them in the Hidden tab and press **Unhide**.
 
+In the Mac app, you can also open the Hidden tab with Touch ID once the password is set.
+
 The password keeps hidden people off the screen. It doesn't encrypt their files, which stay readable in the data folder. If you forget it, quit the app, delete `settings.json` in the data folder and set a new one.
 
 ## Run it in the browser instead
