@@ -328,13 +328,27 @@ export default function App() {
     photoInput.current.click();
   }
 
+  // iPhone photos are often HEIC, which the browser can't show. The server turns them into JPEG.
+  // Returns the file unchanged if it isn't HEIC, or null (after an alert) if conversion fails.
+  async function toJpegIfHeic(file) {
+    if (!/^image\/hei[cf]/.test(file.type) && !/\.hei[cf]$/i.test(file.name)) return file;
+    const res = await fetch("/api/convert", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
+    if (!res.ok) {
+      alert((await res.json().catch(() => ({}))).error || "Couldn't convert that photo.");
+      return null;
+    }
+    return new File([await res.blob()], file.name.replace(/\.hei[cf]$/i, "") + ".jpg", { type: "image/jpeg" });
+  }
+
   // Crop and rotate the chosen photos one by one, uploading each. If the big-photo window
   // is open, show the last one added.
   async function uploadPhoto(e) {
     const files = [...e.target.files];
     e.target.value = "";
     let p;
-    for (const [i, file] of files.entries()) {
+    for (const [i, picked] of files.entries()) {
+      const file = await toJpegIfHeic(picked);
+      if (!file) continue;
       const image = await cropOrSkip(file, { n: i + 1, total: files.length });
       if (!image) continue;
       p = await api("POST", `/api/people/${photoFor.current}/photo`, image, image.type);
@@ -452,7 +466,7 @@ export default function App() {
         </p>
       </dialog>
       {cropping && <Cropper key={cropping.n || 0} file={cropping.file} title={cropping.title} n={cropping.n} total={cropping.total} onDone={cropping.resolve} />}
-      <input type="file" ref={photoInput} accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={uploadPhoto} />
+      <input type="file" ref={photoInput} accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" multiple hidden onChange={uploadPhoto} />
     </>
   );
 }

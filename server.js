@@ -7,6 +7,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { execFile } = require("child_process");
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
@@ -178,6 +179,26 @@ const server = http.createServer(async (req, res) => {
       if (!/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/.test(file) || !type || !fs.existsSync(full)) return send(res, 404, { error: "not found" });
       res.writeHead(200, { "Content-Type": type });
       return fs.createReadStream(full).pipe(res);
+    }
+
+    // POST /api/convert — HEIC/HEIF bytes in, JPEG bytes out. Browsers can't open HEIC (iPhone photos),
+    // so the UI converts them here before cropping. Uses macOS's built-in sips; nothing is kept.
+    if (req.method === "POST" && url.pathname === "/api/convert") {
+      if (process.platform !== "darwin") return send(res, 415, { error: "HEIC photos can only be converted on a Mac. Save it as JPEG first." });
+      const data = await readBody(req, 40 * 1024 * 1024);
+      const base = path.join(os.tmpdir(), `people-convert-${crypto.randomBytes(8).toString("hex")}`);
+      try {
+        fs.writeFileSync(`${base}.heic`, data);
+        await new Promise((resolve, reject) =>
+          execFile("/usr/bin/sips", ["-s", "format", "jpeg", "-s", "formatOptions", "90", `${base}.heic`, "--out", `${base}.jpg`],
+            (err) => (err ? reject(err) : resolve())));
+        return send(res, 200, fs.readFileSync(`${base}.jpg`), "image/jpeg");
+      } catch {
+        return send(res, 400, { error: "Couldn't read that photo." });
+      } finally {
+        fs.rmSync(`${base}.heic`, { force: true });
+        fs.rmSync(`${base}.jpg`, { force: true });
+      }
     }
 
     if (req.method === "GET" && parts[0] === "photos" && parts.length === 2) {

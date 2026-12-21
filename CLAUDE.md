@@ -93,6 +93,7 @@ Each profile shows a mind map: an SVG radial tree drawn by `src/MindMap.jsx`. Th
 - `POST /api/people/:id/photo` adds a photo: the raw image bytes as the body, with an image `Content-Type`
 - `PUT /api/people/:id/photos/:file` replaces one photo with an edited copy (raw image body); it gets a new file name in the same place in the list
 - `DELETE /api/people/:id/photos/:file` removes one photo
+- `POST /api/convert` turns HEIC/HEIF bytes (iPhone photos) into JPEG with macOS's `sips`, keeping nothing; the UI does this before cropping, since browsers can't open HEIC. Mac only.
 - `GET /api/hidden` → `{ hasPassword, unlocked }`; `POST /api/hidden/password` with `{ password, current? }` sets or changes it and returns `{ key }`; `POST /api/hidden/unlock` with `{ password }` returns `{ key }`; `POST /api/hidden/lock` forgets the key
 - `GET /photos/:file`
 
