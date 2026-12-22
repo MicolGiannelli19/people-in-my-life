@@ -23,6 +23,8 @@ Without the dev server: `npm run build` writes the UI to `dist/`, then `npm star
 
 `main.js` starts `server.js` inside the app on a free port and opens a window on it. The `.app` holds only `main.js`, `preload.js`, `server.js`, `package.json` and `dist/` (see `forge.config.js`). React is bundled into `dist/`, so all npm packages are dev dependencies.
 
+The app icon is `icon.icns`, made from `icon.png` (1024×1024, a frog from my own drawing). To change it, replace `icon.png` and rebuild the `.icns` with `sips` and `iconutil`.
+
 Needs Node 18+.
 
 ## Layout
