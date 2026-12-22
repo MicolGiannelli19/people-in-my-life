@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { request } from "./api.js";
 
 // The hidden tab's password forms. Wrong passwords show inline, not as an alert.
@@ -9,6 +9,28 @@ export function HiddenLock({ hasPassword, note, onUnlocked }) {
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
   const [error, setError] = useState("");
+  const [touchId, setTouchId] = useState(false); // can this Mac unlock with Touch ID? (desktop app only)
+  const mounted = useRef(false);
+
+  // Ask for a fingerprint as soon as the tab is opened. Not when a note shows: then the tab
+  // locked itself, and a Touch ID window shouldn't pop up while you're away.
+  useEffect(() => {
+    mounted.current = true;
+    if (hasPassword && window.touchId) {
+      window.touchId.available().then((yes) => {
+        if (!mounted.current || !yes) return;
+        setTouchId(true);
+        if (!note) unlockWithTouchId();
+      });
+    }
+    return () => { mounted.current = false; };
+  }, []);
+
+  async function unlockWithTouchId() {
+    setError("");
+    const key = await window.touchId.unlock();
+    if (key && mounted.current) onUnlocked(key); // ignored if you left the tab meanwhile
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -28,7 +50,7 @@ export function HiddenLock({ hasPassword, note, onUnlocked }) {
       {note && <p>{note}</p>}
       <p>
         {hasPassword
-          ? "Type the password to see the people you've hidden."
+          ? `Type the password${touchId ? " or use Touch ID" : ""} to see the people you've hidden.`
           : "People you hide only show up here, after you type this password. If you forget it, there's no way to get it back from the app (see Help)."}
       </p>
       <label>
@@ -43,6 +65,7 @@ export function HiddenLock({ hasPassword, note, onUnlocked }) {
       )}
       {error && <p className="error">{error}</p>}
       <button>{hasPassword ? "Unlock" : "Set password"}</button>
+      {touchId && <>{" "}<button type="button" onClick={unlockWithTouchId}>Use Touch ID</button></>}
     </form>
   );
 }

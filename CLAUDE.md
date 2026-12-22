@@ -21,7 +21,7 @@ Without the dev server: `npm run build` writes the UI to `dist/`, then `npm star
 - `npm run package` builds `out/People in my life-darwin-arm64/People in my life.app`. Drag it to Applications. It isn't signed, so the first time: right-click → Open → Open.
 - `npm run install-app` (`install-app.js`) packages, quits the running app, backs up the data folder to `~/Library/Application Support/People in my life/backups/<timestamp>/` (keeps the newest 10), replaces `/Applications/People in my life.app` and opens it. Use this to update the installed app.
 
-`main.js` starts `server.js` inside the app on a free port and opens a window on it. The `.app` holds only `main.js`, `server.js`, `package.json` and `dist/` (see `forge.config.js`). React is bundled into `dist/`, so all npm packages are dev dependencies.
+`main.js` starts `server.js` inside the app on a free port and opens a window on it. The `.app` holds only `main.js`, `preload.js`, `server.js`, `package.json` and `dist/` (see `forge.config.js`). React is bundled into `dist/`, so all npm packages are dev dependencies.
 
 Needs Node 18+.
 
@@ -38,7 +38,7 @@ Needs Node 18+.
   - `MindMap.jsx` — the SVG mind map.
   - `api.js` — fetch wrapper and `photoUrl()`.
   - `styles.css` — all the CSS (plain early-2000s look, no animation).
-- `main.js`, `forge.config.js` — the Electron desktop app and its packaging.
+- `main.js`, `preload.js`, `forge.config.js` — the Electron desktop app and its packaging. `preload.js` gives the UI `window.touchId`.
 - `vite.config.mjs`, `dev.js` — dev tooling.
 
 ## Data
@@ -81,7 +81,7 @@ Each profile shows a mind map: an SVG radial tree drawn by `src/MindMap.jsx`. Th
 
 `photos` lists the person's photos; the first is the profile picture, and `photo` always equals it. Files with only `photo` read as `photos: [photo]`.
 
-`hidden` is only written when true. Hidden people are left out of `GET /api/people` and answer 404 everywhere (photos included) unless the request carries an unlock key: the `X-Unlock` header, or `?key=` on photo URLs. `POST /api/hidden/unlock` returns a key. Keys live in server memory and expire after 3 minutes without use; the UI also locks itself after 3 minutes without mouse or keyboard activity, and when you leave the Hidden tab.
+`hidden` is only written when true. Hidden people are left out of `GET /api/people` and answer 404 everywhere (photos included) unless the request carries an unlock key: the `X-Unlock` header, or `?key=` on photo URLs. `POST /api/hidden/unlock` returns a key. In the desktop app, `main.js` can also hand the page one after a Touch ID check, over Electron IPC; it is deliberately not an HTTP endpoint, and needs a password to be set. Keys live in server memory and expire after 3 minutes without use; the UI also locks itself after 3 minutes without mouse or keyboard activity, and when you leave the Hidden tab.
 
 `memories[].date` is optional (empty string when unset). Memories are stored newest-added first.
 
